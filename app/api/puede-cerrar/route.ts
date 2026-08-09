@@ -3,7 +3,9 @@ import {
   buscarConversacionesGhl,
   obtenerMensajesConversacion,
   evaluarPuedeCerrarDesdeMenusajes,
+  tieneEtiquetaCierreForzado,
 } from "@/lib/puede-cerrar";
+import { getContact } from "@/lib/ghl-asignacion";
 
 export const dynamic = "force-dynamic";
 
@@ -43,6 +45,18 @@ export async function GET(request: Request) {
   }
 
   try {
+    // 0. Etiqueta "cierre forzado" en el contacto: si está presente, se permite
+    //    cerrar sin importar mensajes sin responder (y sin que el workflow de
+    //    reapertura de GHL vuelva a abrir la oportunidad).
+    const contactData = await getContact(contactId, token);
+
+    if (tieneEtiquetaCierreForzado(contactData.contact?.tags)) {
+      console.log(
+        `[puede-cerrar] contactId=${contactId} tiene etiqueta "cierre forzado", se permite cierre`
+      );
+      return NextResponse.json(RESULTADO_PERMITIDO);
+    }
+
     // 1. /conversations/search: SOLO para obtener el conversationId.
     //    No confiar en lastMessageDirection/unreadCount de esta respuesta,
     //    puede estar desactualizada (índice de búsqueda, no tiempo real).

@@ -90,18 +90,18 @@ GET https://su-dominio.vercel.app/api/puede-cerrar?contactId={{contact.id}}
 Header: x-api-key: <valor de GHL_API_KEY>
 ```
 
-**Lógica de decisión (dos señales combinadas):**
+**Lógica de decisión:**
 
-GHL no expone el estado del bot (activo/inactivo) por contacto. En su lugar, cada conversación en `conversations/search` incluye `tags`, `lastOutboundMessageAction` y `unreadCount`. Se considera que hubo **intervención humana** si en alguna conversación del contacto se cumple al menos una de estas condiciones:
-
-1. El array `tags` incluye `human handover` (escalado formal del bot).
-2. `lastOutboundMessageAction` es `"manual"` (un agente respondió desde el inbox sin necesariamente disparar el flujo de handover).
+1. Se consulta el contacto (`GET /contacts/{id}`). Si su array `tags` incluye la etiqueta **`cierre forzado`**, se responde `puedeCerrar: true` de inmediato, sin importar mensajes sin responder. Esta etiqueta existe para los casos en que no se quiere que el workflow de reapertura de GHL vuelva a abrir la oportunidad al llegar un nuevo mensaje del cliente.
+2. Si no tiene esa etiqueta, se mira el mensaje real más reciente de la conversación (`GET /conversations/{id}/messages`, fuente de verdad; se excluyen eventos de sistema tipo 28):
+   - Último mensaje `outbound` (ya se respondió) → `puedeCerrar: true`.
+   - Último mensaje `inbound` (cliente sin responder) → `puedeCerrar: false`, con `unreadCount` = cantidad de mensajes inbound consecutivos.
 
 | Situación | Resultado |
 |-----------|-----------|
-| Sin intervención humana (solo bot) | `puedeCerrar: true` aunque haya `unreadCount > 0` |
-| Con intervención humana y `unreadCount > 0` | `puedeCerrar: false` |
-| Con intervención humana y `unreadCount: 0` en todas | `puedeCerrar: true` |
+| Contacto con etiqueta `cierre forzado` | `puedeCerrar: true` sin importar mensajes sin responder |
+| Último mensaje real es outbound | `puedeCerrar: true` |
+| Último mensaje real es inbound | `puedeCerrar: false`, `unreadCount` > 0 |
 
 Respuesta cuando se puede cerrar:
 

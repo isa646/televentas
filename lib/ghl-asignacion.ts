@@ -13,6 +13,7 @@ export interface GhlContact {
   id?: string;
   assignedTo?: string | null;
   locationId?: string;
+  tags?: string[];
 }
 
 export interface GhlGetContactResponse {

@@ -77,6 +77,16 @@ export interface PuedeCerrarResult {
   motivo: string | null;
 }
 
+export const CIERRE_FORZADO_TAG = "cierre forzado";
+
+export function tieneEtiquetaCierreForzado(
+  tags: string[] | null | undefined
+): boolean {
+  return (tags ?? []).some((tag) =>
+    tag.trim().toLowerCase().includes(CIERRE_FORZADO_TAG)
+  );
+}
+
 export async function obtenerMensajesConversacion(
   conversationId: string,
   token: string
