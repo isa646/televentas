@@ -7,6 +7,7 @@ export const ADMINISTRADORES: readonly Administrador[] = [
   { email: "isa@parnerd.com", nombre: "Isabel" },
   { email: "kenneth.calderon@tipscr.com", nombre: "Kenneth Calderon" },
   { email: "lbarrantes@tipscr.com", nombre: "Layin Barrantes" },
+  { email: "allan@parnerd.com", nombre: "Allan" },
 ];
 
 export function isAdministradorEmail(email: string | undefined): boolean {
